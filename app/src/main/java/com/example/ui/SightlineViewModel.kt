@@ -295,10 +295,19 @@ class SightlineViewModel(application: Application) : AndroidViewModel(applicatio
                 _uiState.update { it.copy(isAnalyzing = false) }
                 throw e
             } catch (e: Exception) {
+                val raw = e.localizedMessage.orEmpty()
+                val friendly = if (
+                    raw.contains("app check", ignoreCase = true) ||
+                    raw.contains("token", ignoreCase = true) && raw.contains("invalid", ignoreCase = true)
+                ) {
+                    "Firebase App Check rejected this device token. Register this build in Firebase Console → App Check, or install via AI Studio / signed release build. ($raw)"
+                } else {
+                    raw.ifBlank { "Frame analysis failed." }
+                }
                 _uiState.update {
                     it.copy(
                         isAnalyzing = false,
-                        errorMessage = e.localizedMessage ?: "Frame analysis failed.",
+                        errorMessage = friendly,
                     )
                 }
             }
