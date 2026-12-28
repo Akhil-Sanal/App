@@ -37,14 +37,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.model.CaptureEntry
 import com.example.ui.components.FirebaseNoticeBanner
@@ -150,12 +147,6 @@ fun CapturesScreen(
 
 @Composable
 private fun EmptyCapturesCard() {
-    val previewPainter = if (LocalInspectionMode.current) {
-        painterResource(R.drawable.img_empty_journal)
-    } else {
-        null
-    }
-
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -169,17 +160,57 @@ private fun EmptyCapturesCard() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AsyncImage(
-                model = R.drawable.img_empty_journal,
-                contentDescription = stringResource(R.string.journal_empty_title),
-                placeholder = previewPainter,
-                error = previewPainter,
-                contentScale = ContentScale.Crop,
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(4f / 3f)
-                    .clip(RoundedCornerShape(16.dp)),
-            )
+                    .aspectRatio(16f / 9f)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(com.example.ui.theme.ObsidianDeep),
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                    val c = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+                    val unit = kotlin.math.min(size.width, size.height)
+                    drawCircle(
+                        brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                            colors = listOf(
+                                ElectricCyan.copy(alpha = 0.25f),
+                                androidx.compose.ui.graphics.Color.Transparent,
+                            ),
+                            center = c,
+                            radius = unit * 0.65f,
+                        ),
+                        radius = unit * 0.65f,
+                        center = c,
+                    )
+                    drawCircle(
+                        color = ElectricCyan.copy(alpha = 0.35f),
+                        radius = unit * 0.36f,
+                        center = c,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()),
+                    )
+                    drawCircle(
+                        color = ElectricCyan.copy(alpha = 0.65f),
+                        radius = unit * 0.22f,
+                        center = c,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()),
+                    )
+                    val r = unit * 0.11f
+                    val inner = r * 0.3f
+                    val star = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(c.x, c.y - r)
+                        lineTo(c.x + inner, c.y - inner)
+                        lineTo(c.x + r, c.y)
+                        lineTo(c.x + inner, c.y + inner)
+                        lineTo(c.x, c.y + r)
+                        lineTo(c.x - inner, c.y + inner)
+                        lineTo(c.x - r, c.y)
+                        lineTo(c.x - inner, c.y - inner)
+                        close()
+                    }
+                    drawPath(star, color = ElectricCyan)
+                }
+            }
             Text(
                 text = stringResource(R.string.journal_empty_title),
                 style = MaterialTheme.typography.titleLarge,

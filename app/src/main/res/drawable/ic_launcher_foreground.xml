@@ -1,8 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="66dp"
-        android:height="66dp"
-        android:drawable="@drawable/ic_sightline_logo"
-        android:gravity="center" />
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle corner viewfinder brackets -->
+    <path
+        android:pathData="M28,39 L28,31 Q28,28 31,28 L39,28"
+        android:strokeColor="#38E1FF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M69,28 L77,28 Q80,28 80,31 L80,39"
+        android:strokeColor="#38E1FF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M28,69 L28,77 Q28,80 31,80 L39,80"
+        android:strokeColor="#38E1FF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M69,80 L77,80 Q80,80 80,77 L80,69"
+        android:strokeColor="#38E1FF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Outer optical aperture ring -->
+    <path
+        android:pathData="M54,34 A20,20 0 1,1 53.99,34 Z"
+        android:fillColor="#0E3A47"
+        android:strokeColor="#38E1FF"
+        android:strokeWidth="3.5" />
+
+    <!-- Inner lens glow ring -->
+    <path
+        android:pathData="M54,40 A14,14 0 1,1 53.99,40 Z"
+        android:strokeColor="#8FF0FF"
+        android:strokeAlpha="0.55"
+        android:strokeWidth="1.5" />
+
+    <!-- Four-point AI spark inside lens -->
+    <path
+        android:fillColor="#F2F6FC"
+        android:pathData="M54,42 L56.8,51.2 L66,54 L56.8,56.8 L54,66 L51.2,56.8 L42,54 L51.2,51.2 Z" />
+</vector>
