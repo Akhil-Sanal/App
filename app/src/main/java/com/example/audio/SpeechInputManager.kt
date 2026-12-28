@@ -24,11 +24,13 @@ class SpeechInputManager(
 ) {
     private val appContext = context.applicationContext
     private val recognizer: SpeechRecognizer? =
-        if (SpeechRecognizer.isRecognitionAvailable(appContext)) {
-            SpeechRecognizer.createSpeechRecognizer(appContext)
-        } else {
-            null
-        }
+        runCatching {
+            if (SpeechRecognizer.isRecognitionAvailable(appContext)) {
+                SpeechRecognizer.createSpeechRecognizer(appContext)
+            } else {
+                null
+            }
+        }.getOrNull()
 
     private val _state = MutableStateFlow(
         SpeechInputState(isAvailable = recognizer != null),
@@ -118,7 +120,14 @@ class SpeechInputManager(
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
         }
         _state.value = _state.value.copy(isListening = true, errorText = null, partialText = "")
-        instance.startListening(intent)
+        runCatching {
+            instance.startListening(intent)
+        }.onFailure {
+            _state.value = _state.value.copy(
+                isListening = false,
+                errorText = "Could not start voice recognition.",
+            )
+        }
     }
 
     fun stopListening() {
