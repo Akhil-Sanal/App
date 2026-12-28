@@ -1,0 +1,73 @@
+<resources>
+    <string name="app_name">Sightline</string>
+    <string name="firebase_notice_title">AI Features Require Firebase</string>
+    <string name="firebase_notice_banner">Demo mode · Live Gemini responses require Firebase AI Logic</string>
+    <string name="firebase_notice_body">Gemini in Android apps built in AI Studio connects through Firebase AI Logic. Because Firebase setup was declined, Sightline is running with clearly labeled sample responses while keeping live camera monitoring, frame inspection, voice input, and speech playback active.</string>
+
+    <string name="tab_live">Live</string>
+    <string name="tab_journal">Captures</string>
+    <string name="tab_settings">Controls</string>
+
+    <string name="onboarding_eyebrow">OPTICAL AI COMPANION</string>
+    <string name="onboarding_title">See it. Ask it.\nUnderstand instantly.</string>
+    <string name="onboarding_subtitle">Point your camera at objects, text, wiring, recipes, or surroundings for guided assistance in real time.</string>
+    <string name="onboarding_enable_camera">Enable Camera Access</string>
+    <string name="onboarding_pick_photo">Or inspect a photo instead</string>
+    <string name="onboarding_permission_rationale">Camera permission is needed for live viewfinder monitoring. You can still pick photos from your gallery without camera access.</string>
+    <string name="onboarding_open_settings">Open App Settings</string>
+
+    <string name="mode_describe">Describe</string>
+    <string name="mode_read_text">Read Text</string>
+    <string name="mode_guide">Fix / Guide</string>
+    <string name="mode_identify">Identify</string>
+    <string name="mode_translate">Translate</string>
+
+    <string name="monitor_start">Auto Watch</string>
+    <string name="monitor_stop">Watching</string>
+    <string name="action_scan_now">Analyze frame</string>
+    <string name="action_ask_hint">Ask about what\'s in view…</string>
+    <string name="action_send_prompt">Send question</string>
+    <string name="action_voice_ask">Ask with voice</string>
+    <string name="action_voice_listening">Listening…</string>
+    <string name="action_pick_photo">Import photo</string>
+    <string name="action_switch_camera">Switch camera</string>
+    <string name="action_toggle_flash">Toggle flashlight</string>
+    <string name="action_toggle_speak">Toggle spoken replies</string>
+    <string name="action_toggle_reticle">Toggle viewfinder reticle</string>
+    <string name="action_stop_speaking">Stop speaking</string>
+    <string name="action_clear_photo">Return to live camera</string>
+    <string name="action_replay_speech">Read aloud</string>
+    <string name="action_copy">Copy response</string>
+    <string name="action_expand">Expand feed</string>
+    <string name="action_collapse">Collapse feed</string>
+
+    <string name="journal_title">Session Captures</string>
+    <string name="journal_subtitle">Frames and questions inspected during this session</string>
+    <string name="journal_empty_title">No captures yet</string>
+    <string name="journal_empty_subtitle">Tap Analyze or turn on Auto Watch on the Live screen to inspect frames and build your session log.</string>
+    <string name="journal_clear_all">Clear session</string>
+    <string name="journal_sample_badge">SAMPLE PREVIEW</string>
+    <string name="journal_delete_item">Remove capture</string>
+
+    <string name="settings_title">Vision Controls</string>
+    <string name="settings_subtitle">Tune camera monitoring, speech, and overlay ergonomics</string>
+    <string name="settings_section_ai">AI Engine Status</string>
+    <string name="settings_section_monitor">Monitoring Loop</string>
+    <string name="settings_section_voice">Voice &amp; Feedback</string>
+    <string name="settings_section_camera">Optical Defaults</string>
+    <string name="settings_interval_label">Auto-watch cadence</string>
+    <string name="settings_interval_desc">How often Sightline captures a frame for analysis while Auto Watch is enabled.</string>
+    <string name="settings_tts_label">Speak responses aloud</string>
+    <string name="settings_tts_desc">Automatically read new assistant observations using on-device Text-to-Speech.</string>
+    <string name="settings_reticle_label">Viewfinder reticle &amp; grid</string>
+    <string name="settings_reticle_desc">Show corner framing brackets and rule-of-thirds guides over the camera feed.</string>
+    <string name="settings_haptics_label">Capture haptics</string>
+    <string name="settings_haptics_desc">Subtle tactile pulse when a frame is captured or analysis completes.</string>
+    <string name="settings_lens_label">Start with front camera</string>
+    <string name="settings_lens_desc">Switch between the rear main lens and selfie lens as default.</string>
+    <string name="settings_disclaimer">Sample Mode Notice</string>
+    <string name="settings_detail_level">Response detail</string>
+    <string name="detail_concise">Concise</string>
+    <string name="detail_detailed">Detailed</string>
+    <string name="sample_badge_label">SAMPLE</string>
+</resources>

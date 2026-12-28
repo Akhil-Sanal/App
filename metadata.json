@@ -1,0 +1,6 @@
+{
+  "name": "Sightline",
+  "description": "Live camera assistant that uses Gemini AI to monitor what your camera sees and help you in real time with voice, text, and visual guidance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
