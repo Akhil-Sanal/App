@@ -231,6 +231,7 @@ private fun SightlineApp(
                                 onToggleVoiceInput = handleVoiceToggle,
                                 onSpeakResult = viewModel::speakText,
                                 onStopSpeaking = viewModel::stopSpeaking,
+                                onClearError = viewModel::clearError,
                                 onShowFirebaseNotice = { viewModel.setShowFirebaseNoticeDialog(true) },
                             )
                         }

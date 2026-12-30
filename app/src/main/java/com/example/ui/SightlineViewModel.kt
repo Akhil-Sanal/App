@@ -296,11 +296,18 @@ class SightlineViewModel(application: Application) : AndroidViewModel(applicatio
                 throw e
             } catch (e: Exception) {
                 val raw = e.localizedMessage.orEmpty()
-                val friendly = if (
+                val isAppCheckError =
                     raw.contains("app check", ignoreCase = true) ||
-                    raw.contains("token", ignoreCase = true) && raw.contains("invalid", ignoreCase = true)
-                ) {
-                    "Firebase App Check rejected this device token. Register this build in Firebase Console → App Check, or install via AI Studio / signed release build. ($raw)"
+                        (raw.contains("token", ignoreCase = true) && raw.contains("invalid", ignoreCase = true))
+                if (isAppCheckError && _uiState.value.isAutoWatching) {
+                    stopAutoWatch()
+                }
+                val friendly = if (isAppCheckError) {
+                    val provider = com.example.firebase.AppCheckStatus.activeProvider
+                    val tokenHint = com.example.firebase.AppCheckStatus.localDebugToken
+                        ?.let { " Debug token: $it" }
+                        .orEmpty()
+                    "App Check failed [$provider]. $raw$tokenHint"
                 } else {
                     raw.ifBlank { "Frame analysis failed." }
                 }

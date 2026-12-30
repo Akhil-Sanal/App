@@ -107,6 +107,7 @@ fun LiveSightScreen(
     onToggleVoiceInput: () -> Unit,
     onSpeakResult: (String) -> Unit,
     onStopSpeaking: () -> Unit,
+    onClearError: () -> Unit,
     onShowFirebaseNotice: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -243,12 +244,44 @@ fun LiveSightScreen(
                             color = MaterialTheme.colorScheme.errorContainer,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
                         ) {
-                            Text(
-                                text = uiState.errorMessage,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.padding(14.dp),
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = uiState.errorMessage,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(top = 4.dp),
+                                )
+                                IconButton(
+                                    onClick = { clipboard.setText(AnnotatedString(uiState.errorMessage)) },
+                                    modifier = Modifier.testTag("error_copy_button"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.ContentCopy,
+                                        contentDescription = stringResource(R.string.action_copy),
+                                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                IconButton(
+                                    onClick = onClearError,
+                                    modifier = Modifier.testTag("error_dismiss_button"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Close,
+                                        contentDescription = "Dismiss error",
+                                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
                         }
                     } else if (uiState.latestResult != null) {
                         AssistantInsightCard(

@@ -131,7 +131,7 @@ fun ControlsScreen(
                                     color = com.example.ui.theme.EmeraldLive,
                                 )
                                 Text(
-                                    text = "Powered by Firebase AI Logic with App Check. Live camera frames and voice questions are analyzed in real time.",
+                                    text = "Powered by Firebase AI Logic (${com.example.firebase.AppCheckStatus.activeProvider}). Live camera frames and voice questions are analyzed in real time.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
