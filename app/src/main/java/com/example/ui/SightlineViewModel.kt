@@ -48,6 +48,8 @@ data class SightlineUiState(
     val latestResult: VisionAnalysisResult? = null,
     val captures: List<CaptureEntry> = emptyList(),
     val errorMessage: String? = null,
+    val isAppCheckError: Boolean = false,
+    val showDebugTokenDialog: Boolean = false,
     val isSpeaking: Boolean = false,
     val speechState: SpeechInputState = SpeechInputState(),
     val preferences: SightlinePreferences = SightlinePreferences(),
@@ -167,6 +169,7 @@ class SightlineViewModel(application: Application) : AndroidViewModel(applicatio
                 isAutoWatching = true,
                 autoWatchSecondsRemaining = interval,
                 errorMessage = null,
+                isAppCheckError = false,
             )
         }
         autoWatchJob = viewModelScope.launch {
@@ -239,6 +242,7 @@ class SightlineViewModel(application: Application) : AndroidViewModel(applicatio
                 it.copy(
                     isAnalyzing = true,
                     errorMessage = null,
+                    isAppCheckError = false,
                     pulseToken = it.pulseToken + 1,
                 )
             }
@@ -298,16 +302,17 @@ class SightlineViewModel(application: Application) : AndroidViewModel(applicatio
                 val raw = e.localizedMessage.orEmpty()
                 val isAppCheckError =
                     raw.contains("app check", ignoreCase = true) ||
-                        (raw.contains("token", ignoreCase = true) && raw.contains("invalid", ignoreCase = true))
+                        raw.contains("appcheck", ignoreCase = true) ||
+                        (raw.contains("token", ignoreCase = true) && raw.contains("invalid", ignoreCase = true)) ||
+                        (raw.contains("403") && (raw.contains("attest", ignoreCase = true) ||
+                            raw.contains("recaptcha", ignoreCase = true) ||
+                            raw.contains("token", ignoreCase = true)))
                 if (isAppCheckError && _uiState.value.isAutoWatching) {
                     stopAutoWatch()
                 }
                 val friendly = if (isAppCheckError) {
                     val provider = com.example.firebase.AppCheckStatus.activeProvider
-                    val tokenHint = com.example.firebase.AppCheckStatus.localDebugToken
-                        ?.let { " Debug token: $it" }
-                        .orEmpty()
-                    "App Check failed [$provider]. $raw$tokenHint"
+                    "App Check failed [$provider]. ${raw.ifBlank { "Firebase rejected attestation for this build." }}"
                 } else {
                     raw.ifBlank { "Frame analysis failed." }
                 }
@@ -315,6 +320,7 @@ class SightlineViewModel(application: Application) : AndroidViewModel(applicatio
                     it.copy(
                         isAnalyzing = false,
                         errorMessage = friendly,
+                        isAppCheckError = isAppCheckError,
                     )
                 }
             }
@@ -351,7 +357,11 @@ class SightlineViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun clearError() {
-        _uiState.update { it.copy(errorMessage = null) }
+        _uiState.update { it.copy(errorMessage = null, isAppCheckError = false) }
+    }
+
+    fun setShowDebugTokenDialog(show: Boolean) {
+        _uiState.update { it.copy(showDebugTokenDialog = show) }
     }
 
     fun setShowFirebaseNoticeDialog(show: Boolean) {

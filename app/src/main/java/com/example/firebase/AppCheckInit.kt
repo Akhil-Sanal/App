@@ -21,6 +21,10 @@ private const val KEY_USER_DEBUG_TOKEN = "user_appcheck_debug_token"
 private const val RECAPTCHA_SITE_KEY_RES = "recaptcha_site_key"
 private const val PENDING_PLACEHOLDER = "recaptcha-site-key-pending-publish"
 
+const val FIREBASE_APPCHECK_CONSOLE_URL =
+    "https://console.firebase.google.com/project/gen-lang-client-0851550004/appcheck/apps"
+const val SIGHTLINE_PACKAGE_NAME = "com.aistudio.sightline.qvkmrx"
+
 object AppCheckStatus {
     @Volatile
     var activeProvider: String = "Not initialized"
@@ -68,6 +72,29 @@ fun saveUserAppCheckDebugToken(context: Context, rawToken: String) {
     }
 }
 
+fun restartApp(context: Context): Boolean {
+    return runCatching {
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: return false
+        val component = launchIntent.component ?: return false
+        val restartIntent = Intent.makeRestartActivityTask(component)
+        context.startActivity(restartIntent)
+        Runtime.getRuntime().exit(0)
+        true
+    }.getOrElse { e ->
+        Log.e(TAG, "Failed to restart app cleanly", e)
+        false
+    }
+}
+
+private fun enableAutoRefreshSafely(appCheck: FirebaseAppCheck) {
+    runCatching {
+        appCheck.setTokenAutoRefreshEnabled(true)
+    }.onFailure { e ->
+        Log.w(TAG, "Could not enable App Check auto-refresh", e)
+    }
+}
+
 fun configureAppCheck(context: Context, intent: Intent?) {
     try {
         if (FirebaseApp.getApps(context).isEmpty()) {
@@ -95,9 +122,11 @@ fun configureAppCheck(context: Context, intent: Intent?) {
                 AppCheckStatus.activeProvider = "Debug (Intent)"
                 AppCheckStatus.localDebugToken = intentToken
                 Log.d(TAG, "App Check debug secret configured from launch Intent.")
-                FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                val appCheck = FirebaseAppCheck.getInstance()
+                appCheck.installAppCheckProviderFactory(
                     DebugAppCheckProviderFactory.getInstance(),
                 )
+                enableAutoRefreshSafely(appCheck)
                 return
             }
 
@@ -109,9 +138,11 @@ fun configureAppCheck(context: Context, intent: Intent?) {
                 AppCheckStatus.activeProvider = "Debug (User Token)"
                 AppCheckStatus.localDebugToken = userToken
                 Log.d(TAG, "App Check debug secret configured from user settings.")
-                FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                val appCheck = FirebaseAppCheck.getInstance()
+                appCheck.installAppCheckProviderFactory(
                     DebugAppCheckProviderFactory.getInstance(),
                 )
+                enableAutoRefreshSafely(appCheck)
                 return
             }
 
@@ -121,9 +152,11 @@ fun configureAppCheck(context: Context, intent: Intent?) {
                 AppCheckStatus.activeProvider = "Debug (Intent cached)"
                 AppCheckStatus.localDebugToken = savedToken
                 Log.d(TAG, "Using trusted App Check debug secret from previous AI Studio launch.")
-                FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                val appCheck = FirebaseAppCheck.getInstance()
+                appCheck.installAppCheckProviderFactory(
                     DebugAppCheckProviderFactory.getInstance(),
                 )
+                enableAutoRefreshSafely(appCheck)
                 return
             }
 
@@ -143,9 +176,11 @@ fun configureAppCheck(context: Context, intent: Intent?) {
 
             AppCheckStatus.activeProvider = "Debug (Unregistered)"
             Log.w(TAG, "No debug token or reCAPTCHA site key found; falling back to DebugAppCheckProviderFactory.")
-            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+            val appCheck = FirebaseAppCheck.getInstance()
+            appCheck.installAppCheckProviderFactory(
                 DebugAppCheckProviderFactory.getInstance(),
             )
+            enableAutoRefreshSafely(appCheck)
             AppCheckStatus.localDebugToken = debugPrefs.getString(DEBUG_SECRET_KEY, null)
         } else {
             val userToken = metaPrefs.getString(KEY_USER_DEBUG_TOKEN, null)?.trim()
@@ -153,9 +188,11 @@ fun configureAppCheck(context: Context, intent: Intent?) {
                 debugPrefs.edit().putString(DEBUG_SECRET_KEY, userToken).commit()
                 AppCheckStatus.activeProvider = "Debug (User Token)"
                 AppCheckStatus.localDebugToken = userToken
-                FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                val appCheck = FirebaseAppCheck.getInstance()
+                appCheck.installAppCheckProviderFactory(
                     DebugAppCheckProviderFactory.getInstance(),
                 )
+                enableAutoRefreshSafely(appCheck)
                 return
             }
             installRecaptchaProviderIfAvailable(context)
@@ -183,9 +220,11 @@ private fun installRecaptchaProviderIfAvailable(context: Context): Boolean {
         Log.e(TAG, "recaptcha_site_key resource string is blank or pending publish.")
         return false
     }
-    FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+    val appCheck = FirebaseAppCheck.getInstance()
+    appCheck.installAppCheckProviderFactory(
         RecaptchaAppCheckProviderFactory.getInstance(siteKey),
     )
+    enableAutoRefreshSafely(appCheck)
     AppCheckStatus.activeProvider = "reCAPTCHA Enterprise"
     AppCheckStatus.localDebugToken = null
     Log.d(TAG, "RecaptchaAppCheckProviderFactory installed.")

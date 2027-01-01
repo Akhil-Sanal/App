@@ -118,7 +118,11 @@ fun CameraViewfinder(
             LaunchedEffect(flashEnabled, boundCamera) {
                 boundCamera?.let { camera ->
                     if (camera.cameraInfo.hasFlashUnit()) {
-                        camera.cameraControl.enableTorch(flashEnabled)
+                        runCatching {
+                            camera.cameraControl.enableTorch(flashEnabled)
+                        }.onFailure { error ->
+                            Log.w(CAMERA_TAG, "Failed to toggle torch", error)
+                        }
                     }
                 }
             }

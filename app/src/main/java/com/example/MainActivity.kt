@@ -57,6 +57,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.model.AppDestination
 import com.example.firebase.configureAppCheck
 import com.example.ui.SightlineViewModel
+import com.example.ui.components.AppCheckTokenDialog
 import com.example.ui.components.FirebaseNoticeDialog
 import com.example.ui.screens.CameraPermissionScreen
 import com.example.ui.screens.CapturesScreen
@@ -232,6 +233,7 @@ private fun SightlineApp(
                                 onSpeakResult = viewModel::speakText,
                                 onStopSpeaking = viewModel::stopSpeaking,
                                 onClearError = viewModel::clearError,
+                                onOpenTokenDialog = { viewModel.setShowDebugTokenDialog(true) },
                                 onShowFirebaseNotice = { viewModel.setShowFirebaseNoticeDialog(true) },
                             )
                         }
@@ -260,12 +262,19 @@ private fun SightlineApp(
                             onHapticsChange = viewModel::setEnableHaptics,
                             onFrontCameraDefaultChange = viewModel::setDefaultFrontCamera,
                             onDetailLevelChange = viewModel::setDetailLevel,
+                            onOpenTokenDialog = { viewModel.setShowDebugTokenDialog(true) },
                             onShowFirebaseNotice = { viewModel.setShowFirebaseNoticeDialog(true) },
                         )
                     }
                 }
             }
         }
+    }
+
+    if (uiState.showDebugTokenDialog) {
+        AppCheckTokenDialog(
+            onDismiss = { viewModel.setShowDebugTokenDialog(false) },
+        )
     }
 
     if (uiState.showFirebaseNoticeDialog) {

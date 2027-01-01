@@ -68,6 +68,7 @@ fun ControlsScreen(
     onHapticsChange: (Boolean) -> Unit,
     onFrontCameraDefaultChange: (Boolean) -> Unit,
     onDetailLevelChange: (ResponseDetailLevel) -> Unit,
+    onOpenTokenDialog: () -> Unit,
     onShowFirebaseNotice: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -106,14 +107,6 @@ fun ControlsScreen(
 
             item {
                 val context = androidx.compose.ui.platform.LocalContext.current
-                val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-                var showTokenDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-                var tokenDraft by androidx.compose.runtime.remember {
-                    androidx.compose.runtime.mutableStateOf(
-                        com.example.firebase.getUserAppCheckDebugToken(context),
-                    )
-                }
-                var tokenSavedNotice by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
 
                 SectionLabel(stringResource(R.string.settings_section_ai))
                 if (isLiveAiConnected) {
@@ -156,11 +149,7 @@ fun ControlsScreen(
                             }
 
                             androidx.compose.material3.OutlinedButton(
-                                onClick = {
-                                    tokenDraft = com.example.firebase.getUserAppCheckDebugToken(context)
-                                    tokenSavedNotice = false
-                                    showTokenDialog = true
-                                },
+                                onClick = onOpenTokenDialog,
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -176,75 +165,7 @@ fun ControlsScreen(
                                     style = MaterialTheme.typography.labelLarge,
                                 )
                             }
-
-                            if (tokenSavedNotice) {
-                                Text(
-                                    text = "Saved. Close and reopen Sightline to apply the new token.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = ElectricCyan,
-                                )
-                            }
                         }
-                    }
-
-                    if (showTokenDialog) {
-                        androidx.compose.material3.AlertDialog(
-                            onDismissRequest = { showTokenDialog = false },
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            title = { Text("App Check Debug Token") },
-                            text = {
-                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Text(
-                                        text = "For sideloaded APKs, paste a debug token registered in Firebase Console → App Check → Apps → com.aistudio.sightline.qvkmrx → Manage debug tokens. Then close and reopen Sightline.",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    androidx.compose.material3.OutlinedTextField(
-                                        value = tokenDraft,
-                                        onValueChange = { tokenDraft = it },
-                                        singleLine = true,
-                                        placeholder = { Text("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx") },
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        androidx.compose.material3.TextButton(
-                                            onClick = {
-                                                val generated = java.util.UUID.randomUUID().toString()
-                                                tokenDraft = generated
-                                                clipboard.setText(androidx.compose.ui.text.AnnotatedString(generated))
-                                            },
-                                        ) {
-                                            Text("Generate & Copy")
-                                        }
-                                        if (tokenDraft.isNotBlank()) {
-                                            androidx.compose.material3.TextButton(
-                                                onClick = { tokenDraft = "" },
-                                            ) {
-                                                Text("Clear")
-                                            }
-                                        }
-                                    }
-                                }
-                            },
-                            confirmButton = {
-                                androidx.compose.material3.TextButton(
-                                    onClick = {
-                                        com.example.firebase.saveUserAppCheckDebugToken(context, tokenDraft)
-                                        tokenSavedNotice = true
-                                        showTokenDialog = false
-                                    },
-                                ) {
-                                    Text("Save")
-                                }
-                            },
-                            dismissButton = {
-                                androidx.compose.material3.TextButton(
-                                    onClick = { showTokenDialog = false },
-                                ) {
-                                    Text("Cancel")
-                                }
-                            },
-                        )
                     }
                 } else {
                     Surface(
