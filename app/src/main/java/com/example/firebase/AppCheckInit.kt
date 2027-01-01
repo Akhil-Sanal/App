@@ -17,6 +17,7 @@ private const val DEBUG_SECRET_KEY = "com.google.firebase.appcheck.debug.DEBUG_S
 private const val TOKEN_STORE_PREFIX = "com.google.firebase.appcheck.store."
 private const val META_PREFS = "sightline_appcheck_meta"
 private const val KEY_TRUSTED_INTENT_TOKEN = "trusted_intent_debug_token"
+private const val KEY_USER_DEBUG_TOKEN = "user_appcheck_debug_token"
 private const val RECAPTCHA_SITE_KEY_RES = "recaptcha_site_key"
 private const val PENDING_PLACEHOLDER = "recaptcha-site-key-pending-publish"
 
@@ -28,6 +29,43 @@ object AppCheckStatus {
     @Volatile
     var localDebugToken: String? = null
         internal set
+}
+
+fun getUserAppCheckDebugToken(context: Context): String {
+    return context.getSharedPreferences(META_PREFS, Context.MODE_PRIVATE)
+        .getString(KEY_USER_DEBUG_TOKEN, "")
+        .orEmpty()
+}
+
+fun saveUserAppCheckDebugToken(context: Context, rawToken: String) {
+    val token = rawToken.trim()
+    val metaPrefs = context.getSharedPreferences(META_PREFS, Context.MODE_PRIVATE)
+    metaPrefs.edit()
+        .putString(KEY_USER_DEBUG_TOKEN, token)
+        .commit()
+
+    runCatching {
+        if (FirebaseApp.getApps(context).isEmpty()) {
+            FirebaseApp.initializeApp(context)
+        }
+        val persistenceKey = FirebaseApp.getInstance().persistenceKey
+        val debugPrefs = context.getSharedPreferences(
+            "$DEBUG_STORE_PREFIX$persistenceKey",
+            Context.MODE_PRIVATE,
+        )
+        if (token.isNotEmpty()) {
+            debugPrefs.edit().putString(DEBUG_SECRET_KEY, token).commit()
+        } else {
+            debugPrefs.edit().remove(DEBUG_SECRET_KEY).commit()
+        }
+        // Clear any cached invalid App Check token so next launch fetches a fresh one.
+        context.getSharedPreferences("$TOKEN_STORE_PREFIX$persistenceKey", Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .commit()
+    }.onFailure { e ->
+        Log.e(TAG, "Failed updating App Check debug token storage", e)
+    }
 }
 
 fun configureAppCheck(context: Context, intent: Intent?) {
@@ -63,6 +101,20 @@ fun configureAppCheck(context: Context, intent: Intent?) {
                 return
             }
 
+            val userToken = metaPrefs.getString(KEY_USER_DEBUG_TOKEN, null)?.trim()
+            if (!userToken.isNullOrEmpty()) {
+                debugPrefs.edit()
+                    .putString(DEBUG_SECRET_KEY, userToken)
+                    .commit()
+                AppCheckStatus.activeProvider = "Debug (User Token)"
+                AppCheckStatus.localDebugToken = userToken
+                Log.d(TAG, "App Check debug secret configured from user settings.")
+                FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                    DebugAppCheckProviderFactory.getInstance(),
+                )
+                return
+            }
+
             val savedToken = debugPrefs.getString(DEBUG_SECRET_KEY, null)
             val trustedIntent = metaPrefs.getBoolean(KEY_TRUSTED_INTENT_TOKEN, false)
             if (trustedIntent && !savedToken.isNullOrEmpty()) {
@@ -75,8 +127,7 @@ fun configureAppCheck(context: Context, intent: Intent?) {
                 return
             }
 
-            // Clear stale unregistered debug secrets created by older standalone installs
-            // so reCAPTCHA Enterprise can attest this device cleanly.
+            // Clear stale unregistered debug secrets created by older standalone installs.
             if (!savedToken.isNullOrEmpty() && !trustedIntent) {
                 debugPrefs.edit().remove(DEBUG_SECRET_KEY).commit()
                 context.getSharedPreferences("$TOKEN_STORE_PREFIX$persistenceKey", Context.MODE_PRIVATE)
@@ -97,6 +148,16 @@ fun configureAppCheck(context: Context, intent: Intent?) {
             )
             AppCheckStatus.localDebugToken = debugPrefs.getString(DEBUG_SECRET_KEY, null)
         } else {
+            val userToken = metaPrefs.getString(KEY_USER_DEBUG_TOKEN, null)?.trim()
+            if (!userToken.isNullOrEmpty()) {
+                debugPrefs.edit().putString(DEBUG_SECRET_KEY, userToken).commit()
+                AppCheckStatus.activeProvider = "Debug (User Token)"
+                AppCheckStatus.localDebugToken = userToken
+                FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                    DebugAppCheckProviderFactory.getInstance(),
+                )
+                return
+            }
             installRecaptchaProviderIfAvailable(context)
         }
     } catch (e: Exception) {

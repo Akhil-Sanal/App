@@ -34,6 +34,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -101,6 +105,16 @@ fun ControlsScreen(
             }
 
             item {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+                var showTokenDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                var tokenDraft by androidx.compose.runtime.remember {
+                    androidx.compose.runtime.mutableStateOf(
+                        com.example.firebase.getUserAppCheckDebugToken(context),
+                    )
+                }
+                var tokenSavedNotice by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+
                 SectionLabel(stringResource(R.string.settings_section_ai))
                 if (isLiveAiConnected) {
                     Surface(
@@ -111,32 +125,126 @@ fun ControlsScreen(
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         border = BorderStroke(1.dp, com.example.ui.theme.EmeraldLive.copy(alpha = 0.55f)),
                     ) {
-                        Row(
+                        Column(
                             modifier = Modifier.padding(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(10.dp)
-                                    .background(
-                                        com.example.ui.theme.EmeraldLive,
-                                        androidx.compose.foundation.shape.CircleShape,
-                                    ),
-                            )
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = "Gemini Live Connected",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = com.example.ui.theme.EmeraldLive,
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(10.dp)
+                                        .background(
+                                            com.example.ui.theme.EmeraldLive,
+                                            androidx.compose.foundation.shape.CircleShape,
+                                        ),
                                 )
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = "Gemini Live Connected",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = com.example.ui.theme.EmeraldLive,
+                                    )
+                                    Text(
+                                        text = "Provider: ${com.example.firebase.AppCheckStatus.activeProvider}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+
+                            androidx.compose.material3.OutlinedButton(
+                                onClick = {
+                                    tokenDraft = com.example.firebase.getUserAppCheckDebugToken(context)
+                                    tokenSavedNotice = false
+                                    showTokenDialog = true
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .testTag("configure_debug_token_button"),
+                            ) {
                                 Text(
-                                    text = "Powered by Firebase AI Logic (${com.example.firebase.AppCheckStatus.activeProvider}). Live camera frames and voice questions are analyzed in real time.",
+                                    text = if (com.example.firebase.getUserAppCheckDebugToken(context).isNotBlank()) {
+                                        "Update App Check Debug Token"
+                                    } else {
+                                        "Set App Check Debug Token"
+                                    },
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                            }
+
+                            if (tokenSavedNotice) {
+                                Text(
+                                    text = "Saved. Close and reopen Sightline to apply the new token.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = ElectricCyan,
                                 )
                             }
                         }
+                    }
+
+                    if (showTokenDialog) {
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { showTokenDialog = false },
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            title = { Text("App Check Debug Token") },
+                            text = {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Text(
+                                        text = "For sideloaded APKs, paste a debug token registered in Firebase Console → App Check → Apps → com.aistudio.sightline.qvkmrx → Manage debug tokens. Then close and reopen Sightline.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    androidx.compose.material3.OutlinedTextField(
+                                        value = tokenDraft,
+                                        onValueChange = { tokenDraft = it },
+                                        singleLine = true,
+                                        placeholder = { Text("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx") },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        androidx.compose.material3.TextButton(
+                                            onClick = {
+                                                val generated = java.util.UUID.randomUUID().toString()
+                                                tokenDraft = generated
+                                                clipboard.setText(androidx.compose.ui.text.AnnotatedString(generated))
+                                            },
+                                        ) {
+                                            Text("Generate & Copy")
+                                        }
+                                        if (tokenDraft.isNotBlank()) {
+                                            androidx.compose.material3.TextButton(
+                                                onClick = { tokenDraft = "" },
+                                            ) {
+                                                Text("Clear")
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            confirmButton = {
+                                androidx.compose.material3.TextButton(
+                                    onClick = {
+                                        com.example.firebase.saveUserAppCheckDebugToken(context, tokenDraft)
+                                        tokenSavedNotice = true
+                                        showTokenDialog = false
+                                    },
+                                ) {
+                                    Text("Save")
+                                }
+                            },
+                            dismissButton = {
+                                androidx.compose.material3.TextButton(
+                                    onClick = { showTokenDialog = false },
+                                ) {
+                                    Text("Cancel")
+                                }
+                            },
+                        )
                     }
                 } else {
                     Surface(
